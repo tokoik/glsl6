@@ -5,7 +5,7 @@ uniform sampler2D texture;
 varying vec3 light;
 varying vec3 view;
 
-void main (void)
+void main ()
 {
   vec4 color = texture2DProj(texture, gl_TexCoord[0]);
   vec3 fnormal = vec3(color) * 2.0 - 1.0;
