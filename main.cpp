@@ -44,7 +44,7 @@ static GLuint textureLoc;
 */
 #define TEXWIDTH  256                               /* テクスチャの幅　　　 */
 #define TEXHEIGHT 256                               /* テクスチャの高さ　　 */
-static const char texture_file[] = "hairbump.raw";  /* テクスチャファイル名 */
+static const char texture_file[] = "dotbump.raw";  /* テクスチャファイル名 */
 
 /*
 ** 初期化
@@ -59,8 +59,8 @@ static void init()
   GLuint fragShader = glCreateShader(GL_FRAGMENT_SHADER);
 
   /* シェーダのソースプログラムの読み込み */
-  if (readShaderSource(vertShader, "embm.vert")) exit(1);
-  if (readShaderSource(fragShader, "embm.frag")) exit(1);
+  if (readShaderSource(vertShader, "bump.vert")) exit(1);
+  if (readShaderSource(fragShader, "bump.frag")) exit(1);
 
   /* シェーダプログラムのコンパイル結果 */
   GLint compiled;
@@ -111,9 +111,6 @@ static void init()
 
   /* 接ベクトルを渡すために使う attribute 変数の場所を得る */
   tangentLoc = glGetAttribLocation(gl2Program, "tangent");
-
-  /* 環境マップのサンプラ変数の uniform 変数の場所を得る */
-  envronmentLoc = glGetUniformLocation(gl2Program, "environment");
 
   /* テクスチャユニット０を指定する */
   glActiveTexture(GL_TEXTURE0);
