@@ -13,7 +13,7 @@ uniform sampler2D texture;
 
 void main ()
 {
-  // 法線マップから接空間の法線ベクトル得る
+  // 法線マップから接空間の法線ベクトルを得る
   vec4 color = texture2DProj(texture, gl_TexCoord[0]);
   vec3 fnormal = color.rgb * 2.0 - 1.0;
 
