@@ -30,21 +30,21 @@ static const GLfloat lightamb[] = { 0.1f, 0.1f, 0.1f, 1.0f }; /* 環境光強度
 static GLuint gl2Program;
 
 /*
-** 接ベクトルを格納する attribute 変数の場所
+** 接線ベクトルを格納する attribute 変数の場所
 */
 static GLint tangentLoc;
 
 /*
 ** テクスチャのサンプラの uniform 変数の場所
 */
-static GLuint textureLoc;
+static GLuint colorLoc;
 
 /*
 ** テクスチャ
 */
 #define TEXWIDTH  256                               /* テクスチャの幅　　　 */
 #define TEXHEIGHT 256                               /* テクスチャの高さ　　 */
-static const char texture_file[] = "dotbump.raw";  /* テクスチャファイル名 */
+static const char texture_file[] = "hairbump.raw";  /* テクスチャファイル名 */
 
 /*
 ** 初期化
@@ -106,11 +106,11 @@ static void init()
     exit(1);
   }
 
-  /* テクスチャのサンプラの uniform 変数の場所を得る */
-  textureLoc = glGetUniformLocation(gl2Program, "texture");
-
-  /* 接ベクトルを渡すために使う attribute 変数の場所を得る */
+  /* 接線ベクトルを渡すために使う attribute 変数の場所を得る */
   tangentLoc = glGetAttribLocation(gl2Program, "tangent");
+
+  /* テクスチャのサンプラの uniform 変数の場所を得る */
+  colorLoc = glGetUniformLocation(gl2Program, "color");
 
   /* テクスチャユニット０を指定する */
   glActiveTexture(GL_TEXTURE0);
@@ -120,12 +120,9 @@ static void init()
   glGenTextures(1, &tex);
   glBindTexture(GL_TEXTURE_2D, tex);
 
-  /* ミップマップを自動生成する */
-  glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_TRUE);
-
   /* テクスチャを拡大・縮小する方法の指定 */
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 
   /* テクスチャの繰り返し方法の指定 */
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -191,7 +188,7 @@ static void display()
   glUseProgram(gl2Program);
 
   /* テクスチャのサンプラにテクスチャユニット０を指定する */
-  glUniform1i(textureLoc, 0);
+  glUniform1i(colorLoc, 0);
 
   /* モデルビュー変換行列の設定 */
   glMatrixMode(GL_MODELVIEW);
