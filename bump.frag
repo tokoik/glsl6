@@ -27,7 +27,8 @@ void main ()
   vec3 fhalfway = normalize(tlight + tview);
 
   // 鏡面反射率
-  float specular = pow(max(dot(fnormal, fhalfway), 0.0), fhalfway.y * fhalfway.y * 1000.0);
+  float specular = pow(max(dot(fnormal, fhalfway), 0.0),
+    fhalfway.y * fhalfway.y * gl_FrontMaterial.shininess);
 
   // フラグメントの色
   gl_FragColor = gl_FrontLightProduct[0].ambient
