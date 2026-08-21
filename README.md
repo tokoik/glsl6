@@ -2,7 +2,7 @@
 
 ## 1. 概要
 
-このプログラムは、OpenGL と GLSL (OpenGL Shading Language) を用いて「異方性反射 (Anisotropic Reflection)」を実装するための、学生向けのサンプルプログラムです。本プログラムは、以下のブログ記事の解説に沿って学習を進めるための雛形として提供されています。
+このプログラムは、OpenGL と GLSL (OpenGL Shading Language) を用いて「異方性反射 (Anisotropic Reflection)」を実装するための、学生向けのサンプルプログラムです。本プログラムは、以下のブログ記事の解説に沿って作成したものです。
 
 - [第６回 異方性反射](https://tokoik.github.io/blog/glsl%20%E5%85%A5%E9%96%80/2005/10/19/glsl.html)
 
@@ -99,7 +99,7 @@
 ### 4.1 アプリケーション側の処理 (main.cpp, sphere.cpp)
 
 1. **シェーダプログラムの読み込みと変数の取得 (`init()` 関数)**
-   - bump.vert（バーテックスシェーダ）と bump.frag（フラグメントシェーダ）を読み込み・コンパイル・リンクします。
+   - anisotropic.vert（バーテックスシェーダ）と anisotropic.frag（フラグメントシェーダ）を読み込み・コンパイル・リンクします。
    - `glGetAttribLocation(gl2Program, "tangent")` により、頂点の接線ベクトルを渡すための attribute 変数の場所を取得します。
    - `glGetUniformLocation(gl2Program, "color")` で、法線マップのサンプラを渡す uniform 変数の場所を取得します。
 
@@ -109,21 +109,35 @@
 3. **接線ベクトルの供給 (sphere.cpp)**
    - 球面を描画する際、各頂点の接線ベクトル（経度方向のベクトル）を計算し、`glVertexAttrib3dv(tangentLoc, tangent)` を介してバーテックスシェーダに attribute 変数として供給します。
 
-### 4.2 バーテックスシェーダ (bump.vert)
+### 4.2 バーテックスシェーダ (anisotropic.vert)
 
-バーテックスシェーダでは、頂点位置および法線・接線情報から、接空間の基底（接線 $t$、従法線 $b$、法線 $n$）を求め、視線ベクトルおよび光線ベクトルを接空間に変換してフラグメントシェーダに渡します。
+バーテックスシェーダでは、頂点位置および法線・接線情報から、接空間の基底（接線 $\mathbf{t}$、従法線 $\mathbf{b}$、法線 $\mathbf{n}$）を求め、視線ベクトルおよび光線ベクトルを接空間に変換してフラグメントシェーダに渡します。
 
-1. 接空間への変換行列 `toTangent = mat3(t.x, b.x, n.x, t.y, b.y, n.y, t.z, b.z, n.z)` を作成します。
-2. 視点座標系における光源位置へのベクトル `light` および視点へのベクトル `view` を求め、`toTangent` を乗算して接空間のベクトル `tlight`、`tview` を計算します。
+1. 視点座標系の法線ベクトル `n`、接線ベクトル `t`、およびその外積による従法線ベクトル `b = cross(n, t)` を求めます。
+2. 視点座標系における光源へのベクトル `light` および視点へのベクトル `view` を求め、それらと `t`、`b`、`n` との内積により、接空間のベクトル `tlight`、`tview` を計算します。
 
-### 4.3 フラグメントシェーダ (bump.frag)
+   ```glsl
+   // 接空間における光線ベクトル
+   tlight.x = dot(t, light);
+   tlight.y = dot(b, light);
+   tlight.z = dot(n, light);
+   ```
+
+### 4.3 フラグメントシェーダ (anisotropic.frag)
 
 フラグメントシェーダでは、接空間における法線ベクトルと光線・視線ベクトルを用いて、異方性を持つ鏡面反射光を計算します。
 
 1. **法線マップのサンプリング**
-   - `texture2DProj(color, gl_TexCoord[0])` から得られた RGB 値を `fcolor.rgb * 2.0 - 1.0` により接空間の法線ベクトル `fnormal` に復元します。
+   - `texture2DProj(color, gl_TexCoord[0])` から得られた色 `fcolor` の RGB 値を `fcolor.rgb * 2.0 - 1.0` により接空間の法線ベクトル `normal` に復元します。
 
 2. **異方性反射の計算**
-   - 接空間の光線ベクトル `flight` と視線ベクトルから中間ベクトル `fhalfway = normalize(tlight + tview)` を求めます。
-   - 中間ベクトルと従法線ベクトル $(0, 1, 0)$ との内積である `fhalfway.y` の2乗を輝き係数に乗じることで、ハイライトを接線方向に引き延ばします。
-   - `float specular = pow(max(dot(fnormal, fhalfway), 0.0), fhalfway.y * fhalfway.y * 1000.0);`
+   - 補間値 `tlight`、`tview` を正規化した接空間の光線ベクトル `light` と視線ベクトル `view` から、中間ベクトル `halfway = normalize(light + view)` を求めます。
+   - 中間ベクトルと従法線ベクトル $(0, 1, 0)$ との内積である `halfway.y` の2乗を輝き係数 `gl_FrontMaterial.shininess` に乗じることで、ハイライトを接線方向に引き延ばします。
+
+   ```glsl
+   // 鏡面反射率
+   float specular = pow(max(dot(normal, halfway), 0.0),
+     halfway.y * halfway.y * gl_FrontMaterial.shininess);
+   ```
+
+   なお、`glMaterialf()` では `GL_SHININESS` に 128 を超える値を指定できないので、より細いハイライトが必要な場合は、上の `gl_FrontMaterial.shininess` を直接大きな定数（例えば `1000.0`）に置き換えるか、別に uniform 変数を用意してください。
