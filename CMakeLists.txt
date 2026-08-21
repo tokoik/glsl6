@@ -25,6 +25,8 @@ set(HEADERS
 set(SHADER_FILES
     bump.vert
     bump.frag
+    anisotropic.vert
+    anisotropic.frag
 )
 
 # リソースファイル
