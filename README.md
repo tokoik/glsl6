@@ -4,7 +4,7 @@
 
 このプログラムは、OpenGL と GLSL (OpenGL Shading Language) を用いて「異方性反射 (Anisotropic Reflection)」を実装するための、学生向けのサンプルプログラムです。本プログラムは、以下のブログ記事の解説に沿って作成したものです。
 
-- [第６回 異方性反射](https://tokoik.github.io/blog/glsl%20%E5%85%A5%E9%96%80/2005/10/19/glsl.html)
+- [第６回 異方性反射](https://tokoik.github.io/blog/2005-10-19.html)
 
 このプログラムは、接線ベクトル（Tangent Vector）の情報を用いて、ハイライト（鏡面反射光成分のローブ）を接線方向に引き延ばす「似非」異方性反射を実装したものです。筋状の高さマップ画像 (`hairbump.raw`) を組み合わせることで、ヘアーライン仕上げされた金属表面や人の髪に現れる「天使の輪」のような質感を表現します。
 
